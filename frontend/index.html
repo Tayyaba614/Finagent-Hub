@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinAgent Hub — Intelligent Financial Audit &amp; What-If Forecasting</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">FA</div>
+        <div>
+          <div class="brand-title">FinAgent Hub</div>
+          <div class="brand-sub">Intelligent Financial Audit, Anomaly &amp; What-If Forecasting System</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          <span>SQLite Persistence Active</span>
+        </div>
+        <button type="button" id="openTeamBtn" class="btn btn-sm">Project Team</button>
+      </div>
+    </header>
+
+    <!-- 7-View Navigation -->
+    <nav class="view-nav" id="viewNav">
+      <button type="button" class="view-btn active" data-view="overview">1. Overview &amp; Audit</button>
+      <button type="button" class="view-btn" data-view="reconciliation">2. Transactions &amp; Reconciliation</button>
+      <button type="button" class="view-btn" data-view="flags">3. Flags &amp; Audit Trail</button>
+      <button type="button" class="view-btn" data-view="vendors">4. Recurring &amp; Vendors</button>
+      <button type="button" class="view-btn" data-view="report">5. Report &amp; AI Q&amp;A</button>
+      <button type="button" class="view-btn" data-view="agents">6. Agent Team</button>
+      <button type="button" class="view-btn" data-view="team">7. Project Team</button>
+    </nav>
+
+    <div id="statusBanner" class="banner hidden"></div>
+
+    <!-- VIEW 1: OVERVIEW & AUDIT -->
+    <section class="view-panel active" id="view-overview">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Upload Financial Documents</div>
+            <div class="card-subtitle">Select CSV, Excel, or PDF files and run multi-agent analysis</div>
+          </div>
+        </div>
+        <div class="upload-row">
+          <input type="file" id="fileInput" multiple class="input-dark" />
+          <span id="selectedFilesLabel" class="card-subtitle">No files selected</span>
+          <button type="button" id="runAnalysisBtn" class="btn btn-primary">Run Multi-Agent Analysis</button>
+        </div>
+      </div>
+
+      <div class="hero-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Audit Health &amp; Risk Gauge</div>
+              <div class="card-subtitle">Composite compliance &amp; runway score</div>
+            </div>
+          </div>
+          <div class="gauge-wrap">
+            <div class="gauge-ring" id="gaugeRing">
+              <div class="gauge-inner">
+                <div class="gauge-score" id="healthScoreVal">84</div>
+                <div class="gauge-label">/ 100 Health</div>
+              </div>
+            </div>
+            <div class="risk-badge" id="riskLevelBadge">Low Risk</div>
+            <p class="card-subtitle" id="riskSummaryText">
+              Runway: <strong id="runwayValueText" style="color:#6ee7b7;">—</strong> · Live audit updates with review actions.
+            </p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Executive Financial Metrics</div>
+              <div class="card-subtitle">Aggregated across verified statement &amp; ledger uploads</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Documents Analyzed</div>
+              <div class="kpi-value" id="kpiDocsCount">0</div>
+              <div class="kpi-meta">Uploaded files</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Income</div>
+              <div class="kpi-value" id="kpiIncome" style="color:#6ee7b7;">Rs. 0</div>
+              <div class="kpi-meta">Verified inflows</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Total Expense</div>
+              <div class="kpi-value" id="kpiExpense" style="color:#fda4af;">Rs. 0</div>
+              <div class="kpi-meta">Verified outflows</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Net Cash Flow</div>
+              <div class="kpi-value" id="kpiNetCashFlow" style="color:#93c5fd;">Rs. 0</div>
+              <div class="kpi-meta">Income minus expense</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Flagged Items</div>
+              <div class="kpi-value" id="kpiFlaggedCount" style="color:#fcd34d;">0</div>
+              <div class="kpi-meta">Requires review</div>
+            </div>
+          </div>
+
+          <div class="bars-grid">
+            <div>
+              <div class="card-subtitle" style="margin-bottom:8px;font-weight:700;color:var(--text-primary);">Cash Flow Ratio</div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Inflows</span><span id="barIncomeLabel">Rs. 0</span></div>
+                <div class="bar-track"><div class="bar-fill" id="barIncomeFill" style="width:100%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Outflows</span><span id="barExpenseLabel">Rs. 0</span></div>
+                <div class="bar-track"><div class="bar-fill" id="barExpenseFill" style="width:74%;background:linear-gradient(90deg,#e11d48,#f43f5e);"></div></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card-subtitle" style="margin-bottom:8px;font-weight:700;color:var(--text-primary);">Cash Flow Balance</div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Net Surplus</span><span id="barNetLabel">Rs. 0</span></div>
+                <div class="bar-track"><div class="bar-fill" id="barNetFill" style="width:65%;background:linear-gradient(90deg,#2563eb,#3b82f6);"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-head"><span>Outflow Ratio</span><span id="barRatioLabel">0%</span></div>
+                <div class="bar-track"><div class="bar-fill" id="barRatioFill" style="width:50%;background:linear-gradient(90deg,#4f46e5,#6366f1);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="financialChartWrap" style="margin-top:8px;"></div>
+
+          <!-- Step 2: What-If Cash Forecast & Runway Simulator -->
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <div>
+                <div class="card-title" style="font-size:14px;">What-If Cash Forecast &amp; Runway Simulator</div>
+                <div class="card-subtitle">Adjust expense rate or extra monthly inflow to test runway impact</div>
+              </div>
+              <button type="button" id="resetForecastBtn" class="btn btn-sm">Reset</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px;">
+              <div style="background:var(--bg-inset);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:10px 12px;">
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:6px;">
+                  <span>Expense Change</span>
+                  <span id="simExpensePctLabel" style="color:#93c5fd;">0%</span>
+                </div>
+                <input type="range" id="simExpenseSlider" min="-40" max="40" value="0" style="width:100%;accent-color:#3b82f6;cursor:pointer;" />
+              </div>
+
+              <div style="background:var(--bg-inset);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:10px 12px;">
+                <label for="simExtraIncomeInput" style="display:block;font-size:12px;font-weight:600;margin-bottom:6px;">Extra Monthly Inflow (Rs.)</label>
+                <input type="number" id="simExtraIncomeInput" class="input-dark" value="0" step="5000" style="width:100%;padding:6px 9px;" />
+              </div>
+            </div>
+
+            <div class="kpi-grid" style="margin-bottom:0;">
+              <div class="kpi-box" style="padding:11px 12px;">
+                <div class="kpi-label">Simulated Expense</div>
+                <div class="kpi-value" id="simOutExpense" style="font-size:16px;color:#fda4af;">Rs. 0</div>
+              </div>
+              <div class="kpi-box" style="padding:11px 12px;">
+                <div class="kpi-label">Simulated Net Cash Flow</div>
+                <div class="kpi-value" id="simOutNet" style="font-size:16px;color:#6ee7b7;">Rs. 0</div>
+              </div>
+              <div class="kpi-box" style="padding:11px 12px;">
+                <div class="kpi-label">Simulated Runway</div>
+                <div class="kpi-value" id="simOutRunway" style="font-size:16px;color:#fcd34d;">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">6-Agent Supervisor Pipeline</div>
+            <div class="card-subtitle">Click any specialist tab to filter execution logs</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="chip-done">6 Specialist Agents</span>
+            <button type="button" id="showAllAgentsBtn" class="btn btn-sm">Show All</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill"></div>
+        </div>
+
+        <div class="agent-tabs">
+          <button type="button" class="agent-tab active-tab" data-agent="supervisor">Supervisor</button>
+          <button type="button" class="agent-tab" data-agent="extraction">Extraction</button>
+          <button type="button" class="agent-tab" data-agent="validation">Validation</button>
+          <button type="button" class="agent-tab" data-agent="analysis">Analysis</button>
+          <button type="button" class="agent-tab" data-agent="anomaly">Anomaly</button>
+          <button type="button" class="agent-tab" data-agent="reporting">Reporting</button>
+        </div>
+
+        <div id="agentLogsContainer" style="display:grid;gap:10px;"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: TRANSACTIONS & RECONCILIATION -->
+    <section class="view-panel" id="view-reconciliation">
+      <!-- Step 1: Cross-File Reconciliation Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Matched Entries</div>
+          <div class="kpi-value" id="reconMatchedCount" style="color:#6ee7b7;">0</div>
+          <div class="kpi-meta">Cross-file verified</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Unmatched Discrepancies</div>
+          <div class="kpi-value" id="reconUnmatchedCount" style="color:#fcd34d;">0</div>
+          <div class="kpi-meta">Needs review</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Reconciliation Rate</div>
+          <div class="kpi-value" id="reconRateVal" style="color:#93c5fd;">0%</div>
+          <div class="kpi-meta">Match accuracy</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Unmatched Exposure</div>
+          <div class="kpi-value" id="reconUnmatchedAmt" style="color:#fda4af;">Rs. 0</div>
+          <div class="kpi-meta">Total unmatched value</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Transactions Ledger, Reconciliation &amp; Inspector</div>
+            <div class="card-subtitle">Filter entries, check cross-file matching, and inspect any row</div>
+          </div>
+        </div>
+
+        <div class="ledger-toolbar">
+          <input type="text" id="txSearchInput" class="input-dark" placeholder="Search description, source, or match note..." style="flex:1;min-width:180px;" />
+          <select id="txTypeFilter" class="select-dark">
+            <option value="ALL">All Types</option>
+            <option value="Credit">Credit</option>
+            <option value="Debit">Debit</option>
+          </select>
+          <select id="reconStatusFilter" class="select-dark">
+            <option value="ALL">All Recon</option>
+            <option value="Matched">Matched</option>
+            <option value="Unmatched">Unmatched</option>
+          </select>
+        </div>
+
+        <div id="transactionsContainer" class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Source</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Recon</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody">
+              <tr>
+                <td colspan="6" style="color:#94a3b8;">Run analysis to load transactions.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="inspector-box">
+          <div style="font-weight:700;color:#93c5fd;">Transaction Inspector</div>
+          <div class="inspector-grid" id="txInspectorGrid">
+            <div><div class="inspector-label">Date</div><div class="inspector-val" id="inspDate">—</div></div>
+            <div><div class="inspector-label">Description</div><div class="inspector-val" id="inspDesc">Select a row</div></div>
+            <div><div class="inspector-label">Type &amp; Amount</div><div class="inspector-val" id="inspAmount">—</div></div>
+            <div><div class="inspector-label">Reconciliation Detail</div><div class="inspector-val" id="inspReconNote">—</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: FLAGS & AUDIT TRAIL -->
+    <section class="view-panel" id="view-flags">
+      <div class="split-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Flagged Anomalies &amp; Review Queue</div>
+              <div class="card-subtitle">Add reviewer notes, update status, and sync to SQLite</div>
+            </div>
+          </div>
+          <div id="flagsContainer" style="display:grid;gap:12px;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Audit Trail History</div>
+              <div class="card-subtitle">Reviewer notes and status decisions log</div>
+            </div>
+          </div>
+          <div id="auditTrailContainer">
+            <div class="trail-item">No status decisions logged yet in this session.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: RECURRING & VENDORS -->
+    <section class="view-panel" id="view-vendors">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recurring Payments &amp; Vendor Spend</div>
+            <div class="card-subtitle">Aggregated vendor activity from loaded transactions</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor / Counterparty</th>
+                <th>Entries</th>
+                <th>Total Volume</th>
+                <th>Pattern</th>
+              </tr>
+            </thead>
+            <tbody id="vendorsTableBody">
+              <tr>
+                <td colspan="4" style="color:#94a3b8;">Run analysis to view vendor spend summary.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: REPORT & AI Q&A -->
+    <section class="view-panel" id="view-report">
+      <div class="split-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Executive Audit Report</div>
+              <div class="card-subtitle">Generated summary ready for copy, .MD, or PDF export</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="copyReportBtn" class="btn btn-sm">Copy</button>
+              <button type="button" id="downloadReportBtn" class="btn btn-emerald btn-sm">Download .MD</button>
+              <button type="button" id="exportPdfBtn" class="btn btn-primary btn-sm">Export PDF</button>
+            </div>
+          </div>
+          <pre id="auditReportContent" class="report-pre">No audit report generated yet.</pre>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Financial Audit Assistant (Q&amp;A)</div>
+              <div class="card-subtitle">Ask questions about cash flow, runway, or flagged items</div>
+            </div>
+          </div>
+
+          <div class="qa-chips">
+            <button type="button" class="qa-chip" data-q="What is our net cash flow?">Net cash flow?</button>
+            <button type="button" class="qa-chip" data-q="List all flagged anomalies.">Flagged anomalies?</button>
+          </div>
+
+          <form id="askForm" class="qa-form">
+            <input type="text" id="askInput" class="input-dark" placeholder="Ask a question about your financial data..." />
+            <button type="submit" id="askSubmitBtn" class="btn btn-primary">Ask AI</button>
+          </form>
+
+          <div id="askAnswerBox" class="answer-box">Ask a question to get insights from your latest audit.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: AGENT TEAM -->
+    <section class="view-panel" id="view-agents">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">6 Specialist AI Agents</div>
+            <div class="card-subtitle">Orchestration pipeline, document parsing, validation, anomaly detection, and reporting</div>
+          </div>
+          <span class="roster-badge">6 Agents Active</span>
+        </div>
+
+        <div class="team-grid">
+          <div class="roster-card">
+            <div class="roster-top">
+              <strong style="color:#93c5fd;">1. Supervisor Agent</strong>
+              <span class="roster-badge">Orchestrator</span>
+            </div>
+            <p class="card-subtitle">Coordinates workflow steps, consolidates outputs, and persists audit state in SQLite.</p>
+          </div>
+
+          <div class="roster-card">
+            <div class="roster-top">
+              <strong style="color:#93c5fd;">2. Extraction Agent</strong>
+              <span class="roster-badge">Parser</span>
+            </div>
+            <p class="card-subtitle">Extracts structured transactions from CSV, Excel, and PDF statements/ledgers.</p>
+          </div>
+
+          <div class="roster-card">
+            <div class="roster-top">
+              <strong style="color:#93c5fd;">3. Validation Agent</strong>
+              <span class="roster-badge">Cross-Check</span>
+            </div>
+            <p class="card-subtitle">Verifies data integrity, required fields, and cross-file balance consistency.</p>
+          </div>
+
+          <div class="roster-card">
+            <div class="roster-top">
+              <strong style="color:#93c5fd;">4. Analysis Agent</strong>
+              <span class="roster-badge">Metrics</span>
+            </div>
+            <p class="card-subtitle">Calculates total income, expenses, net cash flow, burn rate, and vendor totals.</p>
+          </div>
+
+          <div class="roster-card">
+            <div class="roster-top">
+              <strong style="color:#93c5fd;">5. Anomaly Agent</strong>
+              <span class="roster-badge">Risk Guard</span>
+            </div>
+            <p class="card-subtitle">Flags duplicate references, unusual outflows, and repeat charges for review.</p>
+          </div>
+
+          <div class="roster-card">
+            <div class="roster-top">
+              <strong style="color:#93c5fd;">6. Reporting Agent</strong>
+              <span class="roster-badge">Executive</span>
+            </div>
+            <p class="card-subtitle">Generates the Markdown audit report and answers interactive financial questions.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: PROJECT TEAM -->
+    <section class="view-panel" id="view-team">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">FinAgent Hub — Project Team</div>
+            <div class="card-subtitle">Team Leader and Project Members</div>
+          </div>
+          <span class="roster-badge lead">3 Team Members</span>
+        </div>
+
+        <div class="team-grid">
+          <div class="roster-card" style="border-left-color:#3b82f6;">
+            <div class="roster-top">
+              <strong style="color:#f1f5f9;">Tania Ramzan</strong>
+              <span class="roster-badge lead">Team Leader</span>
+            </div>
+            <p class="card-subtitle">Roll No: <strong style="color:#93c5fd;">BSM-23-12</strong></p>
+          </div>
+
+          <div class="roster-card" style="border-left-color:#10b981;">
+            <div class="roster-top">
+              <strong style="color:#f1f5f9;">Tayyaba Iftikhar</strong>
+              <span class="roster-badge">Team Member</span>
+            </div>
+            <p class="card-subtitle">Roll No: <strong style="color:#6ee7b7;">BSM-23-23</strong></p>
+          </div>
+
+          <div class="roster-card" style="border-left-color:#6366f1;">
+            <div class="roster-top">
+              <strong style="color:#f1f5f9;">Mantasha</strong>
+              <span class="roster-badge">Team Member</span>
+            </div>
+            <p class="card-subtitle">Roll No: <strong style="color:#c4b5fd;">BSM-23-25</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Project Team Quick Modal -->
+  <div id="teamModal" class="modal-backdrop hidden" aria-hidden="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <div class="card-title">FinAgent Hub — Project Team</div>
+        <button type="button" id="closeTeamBtn" class="btn btn-sm">Close</button>
+      </div>
+      <p class="card-subtitle" style="margin-bottom:8px;"><strong>Team Leader:</strong> Tania Ramzan (Roll No: BSM-23-12)</p>
+      <p class="card-subtitle" style="margin-bottom:8px;"><strong>Team Member:</strong> Tayyaba Iftikhar (Roll No: BSM-23-23)</p>
+      <p class="card-subtitle"><strong>Team Member:</strong> Mantasha (Roll No: BSM-23-25)</p>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

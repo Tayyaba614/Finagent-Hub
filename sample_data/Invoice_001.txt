@@ -1,0 +1,7 @@
+INVOICE
+Invoice Number: INV-2026-001
+Date: 2026-11-02
+Vendor: Alpha Supplies Co.
+Items:
+- Packaging Material: Rs. 50,000
+Total Amount: 50000
