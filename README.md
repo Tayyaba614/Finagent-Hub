@@ -2,7 +2,12 @@
 **Intelligent Financial Audit, Anomaly & What-If Forecasting System**
 
 FinAgent Hub is a multi-agent financial auditing and forecasting web application built with **FastAPI**, **SQLite**, and a 7-view **HTML/CSS/JS** dashboard.
+# Project Team
+Tania Ramzan (Team Leader) — Roll No: BSM-23-12
 
+Tayyaba Iftikhar — Roll No: BSM-23-23
+
+Mantasha — Roll No: BSM-23-25
 ## Key Features
 - **7-View Audit Console:** Overview & Audit, Transactions & Reconciliation, Flags & Audit Trail, Recurring & Vendors, Report & AI Q&A, Agent Team, and Project Team.
 - **Multi-Agent Orchestration:** Coordinated workflow across Supervisor, Extraction, Validation, Analysis, Anomaly, and Reporting agents.
