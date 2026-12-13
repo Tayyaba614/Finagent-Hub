@@ -270,64 +270,69 @@ async def list_anomalies():
 
 @app.post("/api/analyze")
 async def analyze_documents(files: List[UploadFile] = File(...)):
-    saved_paths: List[Path] = []
-    saved_names: List[str] = []
+    try:
+        saved_paths: List[Path] = []
+        saved_names: List[str] = []
 
-    for file in files:
-        safe_name = Path(file.filename or "upload.bin").name
-        target = UPLOAD_DIR / safe_name
-        content = await file.read()
-        target.write_bytes(content)
-        saved_paths.append(target)
-        saved_names.append(safe_name)
+        for file in files:
+            safe_name = Path(file.filename or "upload.bin").name
+            target = UPLOAD_DIR / safe_name
+            content = await file.read()
+            target.write_bytes(content)
+            saved_paths.append(target)
+            saved_names.append(safe_name)
 
-    raw_documents = build_raw_documents(saved_paths)
-    workflow_result = run_supervisor_workflow(raw_documents)
+        raw_documents = build_raw_documents(saved_paths)
+        workflow_result = run_supervisor_workflow(raw_documents)
 
-    extracted_docs = workflow_result.get("extracted_data", [])
-    metrics = dict(workflow_result.get("metrics", {}))
-    raw_flags = workflow_result.get("flags", [])
-    report_text = workflow_result.get("report", "")
+        extracted_docs = workflow_result.get("extracted_data", [])
+        metrics = dict(workflow_result.get("metrics", {}))
+        raw_flags = workflow_result.get("flags", [])
+        report_text = workflow_result.get("report", "")
 
-    raw_transactions = _extract_transactions_list(extracted_docs)
-    recon_output = reconcile_transactions(raw_transactions)
-    transactions = recon_output["transactions"]
-    reconciliation_summary = recon_output["summary"]
+        raw_transactions = _extract_transactions_list(extracted_docs)
+        recon_output = reconcile_transactions(raw_transactions)
+        transactions = recon_output["transactions"]
+        reconciliation_summary = recon_output["summary"]
 
-    if "transaction_count" not in metrics and transactions:
-        metrics["transaction_count"] = len(transactions)
+        if "transaction_count" not in metrics and transactions:
+            metrics["transaction_count"] = len(transactions)
 
-    if not report_text or "GEMINI_API_KEY is not set" in report_text:
-        if os.getenv("GEMINI_API_KEY"):
-            try:
-                report_text = run_reporting_agent(metrics, raw_flags, extracted_docs)
-            except Exception as exc:
-                report_text = _fallback_report(metrics, raw_flags, f"Gemini report error: {exc}")
-        else:
-            report_text = _fallback_report(metrics, raw_flags, "GEMINI_API_KEY not set; showing summary report.")
+        if not report_text or "GEMINI_API_KEY is not set" in report_text:
+            if os.getenv("GEMINI_API_KEY"):
+                try:
+                    report_text = run_reporting_agent(metrics, raw_flags, extracted_docs)
+                except Exception as exc:
+                    report_text = _fallback_report(metrics, raw_flags, f"Gemini report error: {exc}")
+            else:
+                report_text = _fallback_report(metrics, raw_flags, "GEMINI_API_KEY not set; showing summary report.")
 
-    saved_flags = save_analysis_to_db(extracted_docs, raw_flags, metrics, report_text)
+        saved_flags = save_analysis_to_db(extracted_docs, raw_flags, metrics, report_text)
 
-    agent_logs = list(workflow_result.get("agent_logs", []))
-    agent_logs.insert(0, {
-        "agent": "Supervisor",
-        "detail": (
-            f"Processed {len(saved_names)} file(s): {', '.join(saved_names)} "
-            f"(Reconciled: {reconciliation_summary['matched_count']} matched, "
-            f"{reconciliation_summary['unmatched_count']} unmatched)"
-        ),
-        "status": "Completed",
-    })
+        agent_logs = list(workflow_result.get("agent_logs", []))
+        agent_logs.insert(0, {
+            "agent": "Supervisor",
+            "detail": (
+                f"Processed {len(saved_names)} file(s): {', '.join(saved_names)} "
+                f"(Reconciled: {reconciliation_summary['matched_count']} matched, "
+                f"{reconciliation_summary['unmatched_count']} unmatched)"
+            ),
+            "status": "Completed",
+        })
 
-    return {
-        "metrics": metrics,
-        "flags": saved_flags,
-        "saved_flags": saved_flags,
-        "transactions": transactions,
-        "reconciliation_summary": reconciliation_summary,
-        "agent_logs": agent_logs,
-        "report": report_text,
-    }
+        return {
+            "metrics": metrics,
+            "flags": saved_flags,
+            "saved_flags": saved_flags,
+            "transactions": transactions,
+            "reconciliation_summary": reconciliation_summary,
+            "agent_logs": agent_logs,
+            "report": report_text,
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Analysis failed: {exc}") from exc
 
 
 @app.post("/api/flags/{anomaly_id}/status")

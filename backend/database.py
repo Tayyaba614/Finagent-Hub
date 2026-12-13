@@ -1,6 +1,7 @@
+from pathlib import Path
 import sqlite3
 
-DB_NAME = "finagent.db"
+DB_NAME = str(Path(__file__).resolve().parent / "finagent.db")
 
 
 def init_db():
